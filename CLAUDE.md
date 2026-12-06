@@ -12,7 +12,7 @@ The design docs say: **do not invent values.** Anything they don't define is mar
 
 Planned routes: `/` (landing), `/onboarding` (choose a handle: 3–30 chars, `[a-z0-9_-]`, lowercased, unique), `/dashboard` (link editor with a live phone preview), `/user/[handle]` (public profile; unknown handle → 404).
 
-Planned conventions from `ui.md`: UI components go in `components/ui/` with PascalCase file names. `ui.md` also mentions an `architecture.md`, which is not in the repo yet.
+Code structure and naming follow `docs/architecture.md`: Server Components by default, kebab-case file names with PascalCase components, verb-first Server Actions. It replaces the "PascalCase file names" line in `ui.md`.
 
 ## Doc Convention
 
@@ -20,6 +20,8 @@ Whenever you create a new file in `docs/`, add it to **Project Docs** below in t
 
 ## Project Docs
 
+- `docs/architecture.md`: rendering model (Server and Client Components, Server Actions), folder structure (`app/`, `components/ui/`, `components/[feature]/`, `lib/db|auth|types/`) and naming conventions. Read it before creating any new file or deciding where code goes.
+- `docs/database.md`: MongoDB + Mongoose: the cached connection in `lib/db/`, models in `lib/db/models/`, schema rules (strict, timestamps, indexes), and the rule that every query is scoped to the signed-in user's id. Read it before writing a model, a query or a Server Action that touches data.
 - `docs/design-system.md`: design tokens (fonts, colors, type scale, spacing, radius, shadows, breakpoints, motion), with Tailwind mappings and measured contrast. Read it before styling anything or adding theme tokens to `app/globals.css`.
 - `docs/ui.md`: component specs (Button, Input, Tabs, LinkRow, ProfileLinkButton, …), the layout of each planned route, and accessibility requirements. Read it before building a component in `components/ui/` or a page.
 

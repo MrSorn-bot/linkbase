@@ -53,3 +53,11 @@ There is no test framework yet.
 - **Tailwind CSS v4** runs through a Turbopack loader rule in `next.config.ts` (`@tailwindcss/turbopack`), not PostCSS, and there is no `postcss.config` or `tailwind.config`. Put theme tokens in `@theme` in `app/globals.css`. The config block in `design-system.md` is written v3-style, so translate it to `@theme`. The design-system `gray` scale **replaces** Tailwind's default gray.
 - Design fonts are Hanken Grotesk (`--font-display`) and Figtree (`--font-sans`) through `next/font/google`. The starter still loads Geist, which needs replacing. Icons use Lucide.
 - Import alias: `@/*` → repo root.
+
+## Live Docs (Context7)
+
+Before writing code that uses Next.js, Mongoose, NextAuth, Zod or any other library, **always** fetch its current docs through Context7 first (`resolve-library-id`, then `query-docs`). Pass the version installed in `package.json` when there is one.
+
+- Don't rely on training data for API signatures, config options or version-dependent behavior. Check them in Context7 every time, even for popular libraries and even when you feel sure.
+- For Next.js, also read the bundled guides in `node_modules/next/dist/docs/` (see [Stack notes](#stack-notes)). They match the installed version exactly, so they win if the two disagree.
+- If Context7 has no docs for a library (no match, an error or a quota limit), **tell the user first** and say which parts you couldn't check. Then carry on.

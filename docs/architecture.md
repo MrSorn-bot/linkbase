@@ -31,7 +31,7 @@ docs/                   # project docs
 
 - **`components/ui/`** holds generic, reusable primitives with no feature or data logic.
 - **`components/[feature]/`** holds components belonging to one feature. They may compose `ui/` primitives; `ui/` never imports from a feature folder.
-- **`lib/`** holds shared non-UI code, with one folder per concern. Code in `lib/db/` and `lib/auth/` is server-only and must never be imported by a Client Component. Optionally add `import 'server-only'` to make that a build error (the `server-only` package is not installed yet).
+- **`lib/`** holds shared non-UI code, with one folder per concern. Code in `lib/db/` and `lib/auth/` is server-only and must never be imported by a Client Component. Add `import 'server-only'` at the top of those files so importing one from a Client Component is a build error.
 - Import with the `@/` alias (`@/components/ui/button`, `@/lib/db`).
 
 Database: MongoDB with Mongoose. Models go in `lib/db/models/`; see `database.md`.

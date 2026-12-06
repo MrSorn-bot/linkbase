@@ -2,8 +2,6 @@
 
 Data layer: **MongoDB** through **Mongoose**. For folder structure and naming see `architecture.md`. Anything not decided yet is marked **TBD**.
 
-> `mongoose` is not installed yet: `npm install mongoose`.
-
 ---
 
 ## 1. What Mongoose owns

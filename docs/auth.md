@@ -177,4 +177,4 @@ Rules:
 | Sign-in page design | TBD. Route is `/login` in `app/(auth)/` (`routing.md`) |
 | Session `maxAge` and refresh | TBD |
 | Whether `/onboarding` sits inside `(dashboard)` | TBD |
-| Rate limiting on sign-in | TBD |
+| Rate limiting on sign-in | Required; mechanism and limits TBD (`security.md` §3) |

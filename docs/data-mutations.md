@@ -114,4 +114,4 @@ export async function createLink(
 | Folder for action files | TBD |
 | Transactions for multi-document writes | TBD |
 | Optimistic updates | TBD |
-| Rate limiting on writes | TBD |
+| Rate limiting on writes | `createLink` is limited (`security.md` §3), between steps 1 and 2. Other actions: TBD |

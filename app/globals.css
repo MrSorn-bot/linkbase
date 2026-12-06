@@ -1,26 +1,45 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Design tokens: docs/design-system.md. The system gray scale replaces Tailwind's default gray. */
+@theme {
+  --color-gray-*: initial;
+  --color-gray-50: #f7f7f5;
+  --color-gray-100: #efefed;
+  --color-gray-200: #e5e5e2;
+  --color-gray-300: #d3d3ce;
+  --color-gray-400: #a9a9a2;
+  --color-gray-500: #76766f;
+  --color-gray-600: #54544e;
+  --color-gray-700: #3a3a35;
+  --color-gray-900: #131311;
+
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-ink: #0e0e0e;
+
+  --color-green-bright: #43e660;
+  --color-green: #1cb454;
+  --color-green-ink: #0d3b1c;
+  --color-kale: #254f1a;
+
+  --color-chartreuse: #e9ef6b;
+  --color-cobalt: #0b4bd1;
+  --color-berry: #7a1e2e;
+  --color-sage: #dce6cd;
+  --color-grape: #612b9b;
+  --color-blush: #f3c6da;
+  --color-mustard: #e0a82e;
+
+  --shadow-xs: 0 1px 2px rgba(16, 16, 16, 0.04);
+  --shadow-sm: 0 1px 3px rgba(16, 16, 16, 0.06);
+  --shadow-card: 0 4px 16px rgba(16, 16, 16, 0.06);
+  --shadow-float: 0 8px 30px rgba(16, 16, 16, 0.1);
+  --shadow-pop: 0 12px 40px rgba(16, 16, 16, 0.16);
+  --shadow-focus: 0 0 0 3px rgba(28, 180, 84, 0.35);
 }
 
+/* Font variables come from next/font on <html>, so reference them inline. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  --font-display: var(--font-hanken-grotesk), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: var(--font-figtree), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }

@@ -33,18 +33,6 @@ Whenever you create a new file in `docs/`, add it to **Project Docs** below in t
 - `docs/security.md`: secrets in env vars only (`.env.local` git-ignored, `.env.example` committed), CSP / X-Frame-Options / Referrer-Policy in `next.config.ts`, rate limits on sign-in and link creation, escaping user content, and `rel="noopener noreferrer"` on outbound links. Read it before adding an env variable, a third-party script/host, or rendering user content.
 - `docs/ui.md`: component specs (Button, Input, Tabs, LinkRow, ProfileLinkButton, …), the layout of each planned route, and accessibility requirements. Read it before building a component in `components/ui/` or a page.
 
-## Commands
-
-```bash
-npm run dev     # next dev (Turbopack)
-npm run build   # next build
-npm run start   # serve the production build
-npm run lint    # eslint (flat config: next core-web-vitals + typescript)
-npx tsc --noEmit  # type-check
-```
-
-There is no test framework yet.
-
 ## Stack notes
 
 - **Next.js 16.5 / React 19.3.** APIs differ from older versions. Read the guides in `node_modules/next/dist/docs/` (`app/`, `architecture/`, …) before writing Next.js code.
@@ -52,7 +40,6 @@ There is no test framework yet.
 - Layouts and pages use the global typed helpers `LayoutProps<"/route">` / `PageProps<"/route">` (generated into `.next/types`).
 - **Tailwind CSS v4** runs through a Turbopack loader rule in `next.config.ts` (`@tailwindcss/turbopack`), not PostCSS, and there is no `postcss.config` or `tailwind.config`. Put theme tokens in `@theme` in `app/globals.css`. The config block in `design-system.md` is written v3-style, so translate it to `@theme`. The design-system `gray` scale **replaces** Tailwind's default gray.
 - Design fonts are Hanken Grotesk (`--font-display`) and Figtree (`--font-sans`) through `next/font/google`. The starter still loads Geist, which needs replacing. Icons use Lucide.
-- Import alias: `@/*` → repo root.
 
 ## Live Docs (Context7)
 

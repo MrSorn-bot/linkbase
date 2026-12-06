@@ -48,3 +48,14 @@ Before writing code that uses Next.js, Mongoose, NextAuth, Zod or any other libr
 - Don't rely on training data for API signatures, config options or version-dependent behavior. Check them in Context7 every time, even for popular libraries and even when you feel sure.
 - For Next.js, also read the bundled guides in `node_modules/next/dist/docs/` (see [Stack notes](#stack-notes)). They match the installed version exactly, so they win if the two disagree.
 - If Context7 has no docs for a library (no match, an error or a quota limit), **tell the user first** and say which parts you couldn't check. Then carry on.
+
+## React Best Practices (skill)
+
+Load the `vercel-react-best-practices` skill whenever you write, review or refactor React components, pages, layouts or Server Actions, and when data fetching, bundle size or re-renders are involved. Read only the rule files that apply (`rules/<prefix>-*.md`), not the whole `AGENTS.md`.
+
+It is generic React/Next.js advice. **This project's `docs/` and the bundled Next.js guides win** where they disagree:
+
+- Cross-request caching uses `use cache` + `cacheTag` (`data-fetching.md`), not `server-cache-lru` (no `lru-cache`).
+- Client Components get data only through props (`data-fetching.md`), so skip `client-swr-dedup` (no SWR, no client fetching of our own API).
+- `app/api/` is only for webhooks and callbacks (`routing.md`). `async-api-routes` applies there and nowhere else.
+- Don't add a dependency a rule suggests (`better-all`, `lru-cache`, `swr`, …) without asking first.

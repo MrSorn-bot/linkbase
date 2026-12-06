@@ -131,18 +131,18 @@ Pages can catch this error and redirect to `/login`, or use a variant that calls
 
 ```ts
 'use server';
-export async function updateLink(linkId: string, input: LinkInput) {
-  const userId = await requireUserId();           // 1. who is calling (from the session)
-  const data = parseLinkInput(input);             // 2. validate input; never accept userId from it
+export async function deleteLink(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  const userId = await requireUserId();                  // 1. who is calling (from the session)
+  const id = objectIdSchema.safeParse(formData.get('id')); // 2. validate input with Zod; never accept userId from it
+  if (!id.success) return { ok: false, formError: 'Link not found' };
   await connectDB();
-  const res = await LinkModel.updateOne(
-    { _id: linkId, userId },                      // 3. ownership check in the query
-    { $set: data },
-    { runValidators: true },
-  );
-  if (res.matchedCount === 0) throw new Error('Link not found');
+  const { deletedCount } = await LinkModel.deleteOne({ _id: id.data, userId }); // 3. ownership check in the query
+  if (deletedCount === 0) return { ok: false, formError: 'Link not found' };
+  return { ok: true, data: undefined };
 }
 ```
+
+Validation and the `ActionResult` type are described in `errors-and-validation.md`.
 
 Rules:
 

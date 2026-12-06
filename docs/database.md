@@ -125,20 +125,26 @@ A user can only read or change their own data. Each query a user triggers includ
 2. Put that id in the filter of every query: `{ userId }` for user-owned collections, `{ _id: userId }` for the user's own User document.
 3. Find documents by id together with the owner: `findOne({ _id: linkId, userId })`, `updateOne({ _id: linkId, userId }, …)`, `deleteOne({ _id: linkId, userId })`. Don't use `findById`, `findByIdAndUpdate` or `findByIdAndDelete`, because they skip the owner check.
 4. Never let client input set `userId`. Set it on the server when creating a document, and leave it out of the fields an update accepts.
-5. If a scoped query matches nothing, treat it as "not found". Don't reveal whether the document exists for another user.
+5. If a scoped query matches nothing, treat it as "not found" and return it as an `ActionResult` (`errors-and-validation.md` §3). Don't reveal whether the document exists for another user.
+6. Validate ids with `objectIdSchema` before querying (`errors-and-validation.md` §2). A malformed id would otherwise make Mongoose throw a `CastError`.
 
 ```ts
 'use server';
 // Server Actions are verb-first (architecture.md §3)
-export async function deleteLink(linkId: string) {
+export async function deleteLink(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
   const userId = await requireUserId(); // lib/auth/session.ts, see auth.md §5
+  const id = objectIdSchema.safeParse(formData.get('id'));
+  if (!id.success) return { ok: false, formError: 'Link not found' };
   await connectDB();
-  const { deletedCount } = await LinkModel.deleteOne({ _id: linkId, userId });
-  if (deletedCount === 0) throw new Error('Link not found');
+  const { deletedCount } = await LinkModel.deleteOne({ _id: id.data, userId });
+  if (deletedCount === 0) return { ok: false, formError: 'Link not found' };
+  return { ok: true, data: undefined };
 }
 ```
 
-**Public profile (`/user/[handle]`)** is the only read that is not scoped to the signed-in user: anyone can view a profile. It is **read-only**. Look up the User by `handle`, then read that user's links by its `_id`, return only public fields and visible links, and never write. Whether this belongs in a separate read helper is **TBD**.
+**Public profile (`/user/[handle]`)** is the only read that is not scoped to the signed-in user: anyone can view a profile. It is **read-only**. Look up the User by `handle`, then read that user's links by its `_id`, return only public fields and visible links, and never write. This lives in the cached read helper `getPublicProfile(handle)`; see `data-fetching.md` §4.
+
+Read helpers (`lib/db/queries/`) and cache invalidation after a write (`updateTag`) are covered in `data-fetching.md`.
 
 ## 6. TBD
 
@@ -147,4 +153,3 @@ export async function deleteLink(linkId: string) {
 | Full field lists for User and Link | TBD |
 | Pool size and timeout tuning | TBD (driver defaults) |
 | Index creation in production (`autoIndex` on or off) | TBD |
-| Validating input before it reaches Mongoose (e.g. a schema library) | TBD |

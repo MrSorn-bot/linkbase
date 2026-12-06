@@ -21,9 +21,10 @@ components/
   ui/                   # UI primitives (Button, Input, Card, …), see ui.md
   [feature]/            # feature components, e.g. components/dashboard/, components/profile/
 lib/
-  db/                   # database client
+  db/                   # database client, models/, queries/ (read helpers, see data-fetching.md)
   auth/                 # auth helpers
   types/                # shared TypeScript types
+  validation/           # shared Zod schemas, see errors-and-validation.md
 public/                 # static assets
 docs/                   # project docs
 ```

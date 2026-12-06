@@ -47,13 +47,15 @@ const cached = globalThis as typeof globalThis & {
   mongoose?: Promise<typeof mongoose>;
 };
 
-export function connectDB() {
+export async function connectDB() {
   // Cache the promise, not the result, so concurrent first calls share one connect.
-  cached.mongoose ??= mongoose.connect(uri!, { bufferCommands: false }).catch((err) => {
+  cached.mongoose ??= mongoose.connect(uri!, { bufferCommands: false });
+  try {
+    return await cached.mongoose;
+  } catch (err) {
     cached.mongoose = undefined; // let the next call retry
-    throw err;
-  });
-  return cached.mongoose;
+    throw new Error('Failed to connect to MongoDB', { cause: err });
+  }
 }
 ```
 
@@ -119,7 +121,7 @@ Shared types that are not tied to one model go in `lib/types/`.
 
 A user can only read or change their own data. Each query a user triggers includes the signed-in user's id in its filter:
 
-1. Get the user id from the session on the server with the `lib/auth/` helper (auth provider **TBD**). Never take it from form data, params or the request body.
+1. Get the user id from the session on the server with `requireUserId()` (`auth.md` §5). Never take it from form data, params or the request body.
 2. Put that id in the filter of every query: `{ userId }` for user-owned collections, `{ _id: userId }` for the user's own User document.
 3. Find documents by id together with the owner: `findOne({ _id: linkId, userId })`, `updateOne({ _id: linkId, userId }, …)`, `deleteOne({ _id: linkId, userId })`. Don't use `findById`, `findByIdAndUpdate` or `findByIdAndDelete`, because they skip the owner check.
 4. Never let client input set `userId`. Set it on the server when creating a document, and leave it out of the fields an update accepts.
@@ -129,7 +131,7 @@ A user can only read or change their own data. Each query a user triggers includ
 'use server';
 // Server Actions are verb-first (architecture.md §3)
 export async function deleteLink(linkId: string) {
-  const userId = await requireUserId(); // lib/auth helper, name TBD
+  const userId = await requireUserId(); // lib/auth/session.ts, see auth.md §5
   await connectDB();
   const { deletedCount } = await LinkModel.deleteOne({ _id: linkId, userId });
   if (deletedCount === 0) throw new Error('Link not found');
@@ -143,7 +145,6 @@ export async function deleteLink(linkId: string) {
 | Item | Status |
 |---|---|
 | Full field lists for User and Link | TBD |
-| Auth provider and the session helper's name | TBD |
 | Pool size and timeout tuning | TBD (driver defaults) |
 | Index creation in production (`autoIndex` on or off) | TBD |
 | Validating input before it reaches Mongoose (e.g. a schema library) | TBD |

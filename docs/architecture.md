@@ -16,7 +16,7 @@ The app uses the Next.js **App Router** (`app/`).
 ## 2. Folder structure
 
 ```
-app/                    # routes: layouts, pages, loading/error/not-found
+app/                    # routes: layouts, pages, loading/error/not-found (see routing.md)
 components/
   ui/                   # UI primitives (Button, Input, Card, …), see ui.md
   [feature]/            # feature components, e.g. components/dashboard/, components/profile/
@@ -35,7 +35,9 @@ docs/                   # project docs
 
 Database: MongoDB with Mongoose. Models go in `lib/db/models/`; see `database.md`.
 
-Undecided (**TBD**): auth provider, where Server Action files live.
+Auth: NextAuth (Auth.js v5); see `auth.md`.
+
+Undecided (**TBD**): where Server Action files live.
 
 ## 3. Naming
 

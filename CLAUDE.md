@@ -21,8 +21,11 @@ Whenever you create a new file in `docs/`, add it to **Project Docs** below in t
 ## Project Docs
 
 - `docs/architecture.md`: rendering model (Server and Client Components, Server Actions), folder structure (`app/`, `components/ui/`, `components/[feature]/`, `lib/db|auth|types/`) and naming conventions. Read it before creating any new file or deciding where code goes.
+- `docs/auth.md`: NextAuth setup (JWT sessions, `lib/auth/`), `proxy.ts` protecting `app/(dashboard)/*`, the public `/user/[handle]` page, and `requireUserId()` in every Server Action. Read it before adding a route, a Server Action, or anything that reads the session.
+- `docs/coding-standards.md`: TypeScript strict, Prettier + Next.js ESLint, import order, function-declaration components with named exports (default export only in Next.js route files), async/await only, throw `Error` objects only, no `any` and no bare `@ts-ignore`. Read it before writing or reviewing any code.
 - `docs/database.md`: MongoDB + Mongoose: the cached connection in `lib/db/`, models in `lib/db/models/`, schema rules (strict, timestamps, indexes), and the rule that every query is scoped to the signed-in user's id. Read it before writing a model, a query or a Server Action that touches data.
 - `docs/design-system.md`: design tokens (fonts, colors, type scale, spacing, radius, shadows, breakpoints, motion), with Tailwind mappings and measured contrast. Read it before styling anything or adding theme tokens to `app/globals.css`.
+- `docs/routing.md`: route map (public `/` and `/user/[handle]`, `(auth)` and `(dashboard)` groups), when to add `layout`/`loading`/`error` files, and the rule that `app/api/` is only for webhooks and third-party callbacks while all other data work uses Server Actions. Read it before adding a route or an API handler.
 - `docs/ui.md`: component specs (Button, Input, Tabs, LinkRow, ProfileLinkButton, …), the layout of each planned route, and accessibility requirements. Read it before building a component in `components/ui/` or a page.
 
 ## Commands
@@ -32,6 +35,7 @@ npm run dev     # next dev (Turbopack)
 npm run build   # next build
 npm run start   # serve the production build
 npm run lint    # eslint (flat config: next core-web-vitals + typescript)
+npx tsc --noEmit  # type-check
 ```
 
 There is no test framework yet.

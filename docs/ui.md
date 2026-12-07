@@ -202,6 +202,8 @@ One editable link in the admin list.
 
 The source has one kebab button whose menu is **TBD**; the mockup replaces it with visible Edit and Delete buttons.
 
+As built: the meta line shows the **domain only** (no click counts until tracking exists), and there is no visibility Toggle yet. The list is newest first.
+
 **States**
 
 | State | Behaviour |
@@ -223,7 +225,7 @@ Modal for creating a link. Not a separate component in the source (**TBD** as a 
 | Validation | Title required, 1–100 characters; URL required, `http:` or `https:` only. Errors inline in berry |
 | On success | New link is **prepended** to the list and appears in the preview immediately |
 
-Uses `role="dialog"`, `aria-modal="true"`, `aria-labelledby`. Focus trap, Escape to close and focus return: **TBD**.
+Built as a native `<dialog>` opened with `showModal()` (`components/dashboard/add-link-dialog.tsx`): modal, focus trap and Escape come from the browser, `aria-labelledby` names it, and focus returns to the Add link button on close. A reusable Dialog component is still **TBD**.
 
 ### ProfileLinkButton (public page)
 
@@ -309,6 +311,8 @@ First screen after sign-up; user picks a handle.
 
 ### Admin console / dashboard (`/dashboard`)
 
+Built so far: the top row (wordmark · URL badge with Copy · account menu) and the Content card's identity row (avatar + `@handle`), Add link button, LinkRow list and Add-link dialog. The promo bar, Share, rail, Tabs, bio, visibility Toggle, click counts, footer Toggle and live preview are **not built yet**.
+
 | Region | Spec |
 |---|---|
 | Promo bar | black, min 56px, centered message + green-bright Upgrade |
@@ -353,7 +357,7 @@ First screen after sign-up; user picks a handle.
 **TBD / add during build**
 
 - Tab panels with `role="tabpanel"` + `aria-labelledby`, and arrow-key tab navigation.
-- Dialog focus trap, Escape to close, focus return to the trigger.
+- Dialog focus trap, Escape to close, focus return to the trigger: done for the Add-link dialog (native `<dialog>`).
 - Keyboard-navigable menu if the LinkRow kebab is reintroduced (`aria-haspopup`, `aria-expanded`).
 - Announce list changes (link added / deleted) to screen readers.
 - Skip link, landmarks and heading order for full pages.

@@ -29,7 +29,7 @@ Order inside every action:
 
 ```
 lib/validation/
-  link.ts         # linkInputSchema, linkIdSchema
+  link.ts         # linkInputSchema (title + url), LINK_TITLE_MAX
   handle.ts       # handleSchema (onboarding rules from ui.md)
   object-id.ts    # objectIdSchema
 ```
@@ -51,9 +51,17 @@ export const objectIdSchema = z.string().regex(/^[a-f\d]{24}$/i, { error: 'Inval
 import { z } from 'zod';
 
 export const linkInputSchema = z.object({
-  title: z.string().trim().min(1, { error: 'Enter a title' }).max(100, { error: 'Keep it under 100 characters' }), // limits TBD
-  // http(s) only: blocks javascript: and data: URLs on the public profile
-  url: z.url({ protocol: /^https?$/, error: 'Enter a valid http(s) link' }),
+  title: z
+    .string({ error: 'Enter a title' })
+    .trim()
+    .min(1, { error: 'Enter a title' })
+    .max(100, { error: 'Keep the title to 100 characters or fewer' }),
+  // http(s) only, with a real domain: blocks javascript: and data: URLs on the public profile
+  url: z
+    .string({ error: 'Enter a URL' })
+    .trim()
+    .min(1, { error: 'Enter a URL' })
+    .pipe(z.url({ protocol: /^https?$/, hostname: z.regexes.domain, error: 'Enter a valid http or https URL' })),
 });
 
 export type LinkInput = z.infer<typeof linkInputSchema>;

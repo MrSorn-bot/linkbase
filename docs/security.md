@@ -89,7 +89,7 @@ Notes:
 
 - One helper, `checkRateLimit(key, limit, windowSeconds)` in `lib/rate-limit/check-rate-limit.ts` (plus `resetRateLimit(key)`), used by all of them.
 - Storage: the `ratelimits` MongoDB collection (`lib/db/models/rate-limit.ts`), one fixed-window counter per key with a TTL index on `expiresAt`. The helper also starts a new window itself when the old one has passed, because the TTL monitor only runs about once a minute.
-- Limits and windows: sign-in and sign-up as above. Link creation: **TBD**.
+- Limits and windows: sign-in and sign-up as above. Link creation: 30 per hour per user (key `link:<userId>`).
 - Client IP: read it from `x-forwarded-for` **only when** the host's proxy sets it reliably (**TBD** per host). Otherwise any client can spoof it.
 - Limit by user, not only by IP, wherever a session exists.
 - With OAuth-only sign-in, the provider handles most brute-force protection. The sign-in limit matters most for email or credentials sign-in.
@@ -126,7 +126,7 @@ Link **titles**, **URLs**, handles, and profile fields such as bio are untrusted
 
 | Item | Status |
 |---|---|
-| Rate-limit storage and limits | Decided for sign-in and sign-up (§3); link creation TBD |
+| Rate-limit storage and limits | Decided (§3): sign-in, sign-up, link creation (30/hour per user) |
 | Trusted client IP header | TBD per host. `signUp` reads `x-forwarded-for` and falls back to one shared `unknown` key |
 | Hash-based CSP (SRI) instead of `'unsafe-inline'` | TBD |
 | OAuth provider and avatar origins for the CSP | TBD (depends on providers in `auth.md`) |

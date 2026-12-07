@@ -9,7 +9,7 @@ How data is written: every write is a Server Action, and every Server Action fol
 - Every create, update, delete and reorder is a **Server Action**.
 - **No API routes for writes.** `app/api/` is only for webhooks and third-party callbacks (`routing.md` §6). The one exception is a verified webhook that writes on behalf of a user it identified from the signed payload.
 - Actions are verb-first (`createLink`, `updateLink`, `deleteLink`, `reorderLinks`, `claimHandle`, `updateProfile`).
-- Put actions in files that start with `'use server'`, where every export is an `async` function. Which folder those files go in is **TBD** (`architecture.md`).
+- Put actions in files that start with `'use server'`, where every export is an `async` function. They live in `lib/<feature>/actions.ts` (`lib/auth/actions.ts`, `lib/handle/actions.ts`, `lib/links/actions.ts`).
 
 ## 2. The five steps, in this order
 
@@ -98,7 +98,8 @@ export async function createLink(
 | `claimHandle` / `updateProfile` | `{ _id: userId }` on the User | `updateOne` + catch duplicate key `11000` → `fieldErrors.handle` | — |
 
 - `claimHandle` (`lib/handle/actions.ts`) also handles a change: it skips the write when the handle is unchanged, invalidates `user:`, the new `handle:` and the old `handle:` tags, then redirects to `/onboarding?claimed=1`.
-- `checkHandleAvailability` (same file) is the one **read-only** action: the onboarding form calls it while the user types, because a Server Component can't answer per keystroke. It still starts with `requireUserId()` and validates with `handleSchema`, and it never writes.
+- `createLink`, `updateLink` and `deleteLink` live in `lib/links/actions.ts`. `deleteLink(linkId)` takes the id directly (the row's confirm step calls it in a transition), not `FormData`; it still validates the id with `objectIdSchema`.
+- `checkHandleAvailability` (same file as `claimHandle`) is the one **read-only** action: the onboarding form calls it while the user types, because a Server Component can't answer per keystroke. It still starts with `requireUserId()` and validates with `handleSchema`, and it never writes.
 - Validate ids with `objectIdSchema` in step 2, and arrays (such as `reorderLinks`' ids) with `z.array(objectIdSchema)`.
 - `$set` only the parsed fields. Never spread raw `formData` into an update.
 - Multi-document atomicity (transactions): **TBD**. `reorderLinks` as written can partly apply if it fails midway.
@@ -113,7 +114,7 @@ export async function createLink(
 
 | Item | Status |
 |---|---|
-| Folder for action files | TBD |
+| Folder for action files | Decided: `lib/<feature>/actions.ts` |
 | Transactions for multi-document writes | TBD |
 | Optimistic updates | TBD |
 | Rate limiting on writes | `createLink` is limited (`security.md` §3), between steps 1 and 2. Other actions: TBD |

@@ -2,7 +2,7 @@
 
 How input is validated and how errors travel from the server to the user. For Server Action structure see `auth.md` §5; for queries see `database.md`. Anything not decided yet is marked **TBD**.
 
-> `zod` is not installed yet: `npm install zod` (Zod 4 API below).
+> Installed: `zod` 4. `ActionResult` lives in `lib/types/action-result.ts`, `validationFailure()` in `lib/validation/result.ts`, and the auth schemas in `lib/validation/auth.ts`.
 
 ---
 

@@ -11,6 +11,7 @@ The route map for the App Router: which URLs exist, which folder serves each one
 | `/` | `app/page.tsx` | Public: landing page |
 | `/user/[handle]` | `app/user/[handle]/page.tsx` | Public: profile, read-only |
 | `/login` | `app/(auth)/login/page.tsx` | Public: sign-in |
+| `/signup` | `app/(auth)/signup/page.tsx` | Public: create an account (email + password, no handle) |
 | `/dashboard` | `app/(dashboard)/dashboard/page.tsx` | Signed-in users only |
 | `/dashboard/add-links` | `app/(dashboard)/dashboard/add-links/page.tsx` | Signed-in users only |
 | `/api/auth/*` | `app/api/auth/[...nextauth]/route.ts` | Auth.js handlers (OAuth callbacks) |
@@ -18,7 +19,7 @@ The route map for the App Router: which URLs exist, which folder serves each one
 
 **Route groups `(auth)` and `(dashboard)` don't appear in the URL.** They only group folders so each group can share a layout. Two routes in different groups must not resolve to the same URL, or the build fails.
 
-Not placed yet (**TBD**): `/onboarding` from `ui.md` (likely in `(dashboard)`, since it needs a signed-in user), any other `(auth)` pages (sign-up, error, verify email), and the routes behind the dashboard's Links / Shop tabs.
+Not placed yet (**TBD**): `/onboarding` from `ui.md` (likely in `(dashboard)`, since it needs a signed-in user), any other `(auth)` pages (error, verify email, password reset), and the routes behind the dashboard's Links / Shop tabs.
 
 ## 2. Folder tree
 
@@ -65,7 +66,7 @@ Put `add-links` under the `dashboard` segment, so the proxy matcher `/dashboard/
 
 - `(auth)` holds the sign-in screens and has its own layout, without the dashboard shell.
 - These routes must stay **outside** the proxy matcher, or the redirect to `/login` loops forever.
-- If a signed-in user opens `/login`, redirect them to `/dashboard` (**TBD**: in the page or in the proxy).
+- If a signed-in user opens `/login` or `/signup`, the page redirects them to `/dashboard` (a session check inside `<Suspense>`, not in the proxy, so the proxy matcher stays `/dashboard/:path*`).
 - `/api/auth/*` belongs to Auth.js, not to `(auth)`. It is a Route Handler (§6).
 
 ## 5. `layout.tsx`, `loading.tsx` and `error.tsx`

@@ -2,13 +2,13 @@ import Form from 'next/form';
 
 import { Button } from '@/components/ui/button';
 
-// GET form: submitting goes to /login?handle=<handle>. Onboarding lowercases the
-// handle and checks it's unique later; here the browser only checks length and characters.
+// GET form: submitting goes to /signup?handle=<handle>. Signup asks for no username; the
+// handle param is kept for onboarding, which lowercases it and checks it's unique.
 export function ClaimHandleForm() {
   return (
     <Form
       id="signup"
-      action="/login"
+      action="/signup"
       className="mt-2 flex max-w-[560px] scroll-mt-6 flex-wrap gap-2.5"
     >
       <label className="flex h-14 min-w-0 flex-[999_1_260px] cursor-text items-center rounded-xl border border-gray-300 bg-white px-[18px] transition-shadow duration-150 focus-within:shadow-focus motion-reduce:transition-none">

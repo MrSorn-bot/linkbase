@@ -31,6 +31,7 @@ Whenever you create a new file in `docs/`, add it to **Project Docs** below in t
 - `docs/git-conventions.md`: Conventional Commits (`feat`/`fix`/`docs`/`refactor`/`test`/`chore` + imperative subject), `<type>/<feature>` branch names, one branch per feature merged only through a human-reviewed PR (never commit to `main`), and keeping PR history clean. Read it before committing, branching or opening a PR.
 - `docs/routing.md`: route map (public `/` and `/user/[handle]`, `(auth)` and `(dashboard)` groups), when to add `layout`/`loading`/`error` files, and the rule that `app/api/` is only for webhooks and third-party callbacks while all other data work uses Server Actions. Read it before adding a route or an API handler.
 - `docs/security.md`: secrets in env vars only (`.env.local` git-ignored, `.env.example` committed), CSP / X-Frame-Options / Referrer-Policy in `next.config.ts`, rate limits on sign-in and link creation, escaping user content, and `rel="noopener noreferrer"` on outbound links. Read it before adding an env variable, a third-party script/host, or rendering user content.
+- `docs/testing.md`: Vitest unit tests for pure functions and Zod schemas (`*.test.ts` next to the file), end-to-end QA through Playwright MCP driven by the `run-qa-suite` skill (no committed specs or config), Server Actions tested through QA not mocks, the separate test database (`MONGODB_URI_TEST` in `.env.test`), and fully independent tests. Read it before writing a test or running QA.
 - `docs/ui.md`: component specs (Button, Input, Tabs, LinkRow, ProfileLinkButton, …), the layout of each planned route, and accessibility requirements. Read it before building a component in `components/ui/` or a page.
 
 ## Stack notes
@@ -48,3 +49,14 @@ Before writing code that uses Next.js, Mongoose, NextAuth, Zod or any other libr
 - Don't rely on training data for API signatures, config options or version-dependent behavior. Check them in Context7 every time, even for popular libraries and even when you feel sure.
 - For Next.js, also read the bundled guides in `node_modules/next/dist/docs/` (see [Stack notes](#stack-notes)). They match the installed version exactly, so they win if the two disagree.
 - If Context7 has no docs for a library (no match, an error or a quota limit), **tell the user first** and say which parts you couldn't check. Then carry on.
+
+## React Best Practices (skill)
+
+Load the `vercel-react-best-practices` skill whenever you write, review or refactor React components, pages, layouts or Server Actions, and when data fetching, bundle size or re-renders are involved. Read only the rule files that apply (`rules/<prefix>-*.md`), not the whole `AGENTS.md`.
+
+It is generic React/Next.js advice. **This project's `docs/` and the bundled Next.js guides win** where they disagree:
+
+- Cross-request caching uses `use cache` + `cacheTag` (`data-fetching.md`), not `server-cache-lru` (no `lru-cache`).
+- Client Components get data only through props (`data-fetching.md`), so skip `client-swr-dedup` (no SWR, no client fetching of our own API).
+- `app/api/` is only for webhooks and callbacks (`routing.md`). `async-api-routes` applies there and nowhere else.
+- Don't add a dependency a rule suggests (`better-all`, `lru-cache`, `swr`, …) without asking first.

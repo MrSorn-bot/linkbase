@@ -33,6 +33,7 @@ Follow **Live Docs (Context7)** in `CLAUDE.md`: before writing code against Next
 
 - Follow the plan's steps in order.
 - Follow the docs: file locations and kebab-case names (`architecture.md`), the five Server Action steps and `ActionResult` (`data-mutations.md`), queries scoped by user id (`database.md`), coding standards (`coding-standards.md`).
+- For React components, pages, layouts and Server Actions, load the `vercel-react-best-practices` skill and apply the rules that fit (waterfalls, bundle size, server performance, re-renders). Where it disagrees with `docs/`, the docs win (see **React Best Practices** in `CLAUDE.md`).
 - If the feature needs a new env var, add it to `.env.example` (`security.md`). Don't edit `.env` or `.env.local`; the hook blocks it. Tell the user what to add there instead.
 - Fix errors your own code introduces. Run `npx tsc --noEmit` and `npm run lint` and clean up what they report in the files you touched.
 

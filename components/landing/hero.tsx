@@ -1,4 +1,6 @@
-import { Button } from '@/components/ui/button';
+import { Suspense } from 'react';
+
+import { HeaderAccount, HeaderAccountFallback } from '@/components/auth/header-account';
 import { Wordmark } from '@/components/ui/wordmark';
 
 import { ClaimHandleForm } from './claim-handle-form';
@@ -10,12 +12,9 @@ export function Hero() {
       <div className="mx-auto max-w-[1120px]">
         <header className="flex flex-wrap items-center justify-between gap-3 py-5">
           <Wordmark href="#top" className="text-[26px] text-ink" />
-          <nav aria-label="Account" className="flex items-center gap-2">
-            <Button href="/login" variant="ghost" className="px-4">
-              Log in
-            </Button>
-            <Button href="#signup">Sign up free</Button>
-          </nav>
+          <Suspense fallback={<HeaderAccountFallback />}>
+            <HeaderAccount />
+          </Suspense>
         </header>
 
         <div className="flex flex-wrap items-center gap-12 pt-[clamp(24px,5vw,56px)]">

@@ -302,7 +302,9 @@ First screen after sign-up; user picks a handle.
 - gray-100 page; top bar with wordmark and account (email + avatar).
 - White Card (max 520px, padding up to 40px): "Account created" green badge → H1 "Welcome to Linkbase!" (30px/800) → helper copy → Username Input with `linkbase.to/` prefix → full-width primary Continue → suggestion chips (secondary sm buttons).
 - Live validation as the user types (input is lowercased): 3–30 chars, `[a-z0-9_-]`, unique. Continue is disabled until valid.
-- Success state: green check, "You're all set", primary "Go to dashboard", text button "Change username".
+- Live availability: the format is checked on every keystroke; availability is asked from the server (`checkHandleAvailability`) 300ms after typing pauses. The user's own handle counts as available. No reserved names: only the format and uniqueness rules apply.
+- Suggestion chips: up to 3, built from the email's local part (`base`, `base-links`, `base_1`, …, see `lib/handle/suggest-handles.ts`), filtered on the server to ones nobody else has. Hidden when none are free.
+- Success state: green check, "You're all set", primary "Go to dashboard", text button "Change username". Shown after `claimHandle` redirects to `/onboarding?claimed=1`.
 - Right column (below the card on small screens): URL badge + phone preview showing `@handle` and empty link slots.
 
 ### Admin console / dashboard (`/dashboard`)

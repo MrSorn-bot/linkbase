@@ -12,14 +12,15 @@ The route map for the App Router: which URLs exist, which folder serves each one
 | `/user/[handle]` | `app/user/[handle]/page.tsx` | Public: profile, read-only |
 | `/login` | `app/(auth)/login/page.tsx` | Public: sign-in |
 | `/signup` | `app/(auth)/signup/page.tsx` | Public: create an account (email + password, no handle) |
-| `/dashboard` | `app/(dashboard)/dashboard/page.tsx` | Signed-in users only |
+| `/onboarding` | `app/(dashboard)/onboarding/page.tsx` | Signed-in users only: pick a handle (users with a handle go on to `/dashboard`) |
+| `/dashboard` | `app/(dashboard)/dashboard/page.tsx` | Signed-in users with a handle (otherwise → `/onboarding`) |
 | `/dashboard/add-links` | `app/(dashboard)/dashboard/add-links/page.tsx` | Signed-in users only |
 | `/api/auth/*` | `app/api/auth/[...nextauth]/route.ts` | Auth.js handlers (OAuth callbacks) |
 | `/api/webhooks/*` | `app/api/webhooks/<service>/route.ts` | Third-party webhooks (none yet) |
 
 **Route groups `(auth)` and `(dashboard)` don't appear in the URL.** They only group folders so each group can share a layout. Two routes in different groups must not resolve to the same URL, or the build fails.
 
-Not placed yet (**TBD**): `/onboarding` from `ui.md` (likely in `(dashboard)`, since it needs a signed-in user), any other `(auth)` pages (error, verify email, password reset), and the routes behind the dashboard's Links / Shop tabs.
+Not placed yet (**TBD**): any other `(auth)` pages (error, verify email, password reset), and the routes behind the dashboard's Links / Shop tabs.
 
 ## 2. Folder tree
 
@@ -42,6 +43,8 @@ app/
     layout.tsx                  # dashboard shell: promo bar, rail, top row (ui.md)
     loading.tsx
     error.tsx
+    onboarding/
+      page.tsx                  # /onboarding
     dashboard/
       page.tsx                  # /dashboard
       add-links/
@@ -60,6 +63,8 @@ Put `add-links` under the `dashboard` segment, so the proxy matcher `/dashboard/
 - Everything in `app/(dashboard)/` requires a signed-in user. `proxy.ts` redirects signed-out visitors to `/login?callbackUrl=…` (`auth.md` §4).
 - **Next.js 16 renamed Middleware to Proxy.** The file is `proxy.ts`, not `middleware.ts`.
 - The proxy matcher lists **URLs**, not folders. When you add a top-level segment under `(dashboard)` that isn't below `/dashboard`, add it to the matcher in the same change.
+- The proxy matcher is `['/dashboard/:path*', '/onboarding']`.
+- **Onboarding gate:** every `(dashboard)` page except `/onboarding` calls `requireOnboardedUser()` (`lib/auth/session.ts`), which sends signed-out users to `/login` and users without a handle to `/onboarding`. `/onboarding` itself sends users who have a handle to `/dashboard`, except right after claiming (`?claimed=1`, set by `claimHandle`), when it shows the success state.
 - The proxy only redirects. Each page and Server Action still calls `requireUserId()` (`auth.md` §5). Don't rely on `(dashboard)/layout.tsx` for the check, because layouts don't re-render on client navigation.
 
 ## 4. Auth routes: `(auth)`

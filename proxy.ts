@@ -16,5 +16,5 @@ export const proxy = auth((req) => {
 
 export const config = {
   // Every URL served by app/(dashboard)/*. Keep in sync with the folder (routing.md §3).
-  matcher: ['/dashboard/:path*'],
+  matcher: ['/dashboard/:path*', '/onboarding'],
 };

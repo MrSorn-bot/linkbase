@@ -106,7 +106,7 @@ export const proxy = auth((req) => {
 
 export const config = {
   // Every URL served by app/(dashboard)/*. Keep in sync with the folder.
-  matcher: ['/dashboard/:path*'],
+  matcher: ['/dashboard/:path*', '/onboarding'],
 };
 ```
 
@@ -129,7 +129,7 @@ export async function requireUserId(): Promise<string> {
 }
 ```
 
-Pages and the header use `getSessionUser()` from the same file instead: it returns `{ id, email } | null` (wrapped in `React.cache`, so one session read per request) and the page calls `redirect('/login')` itself. With `cacheComponents`, any component that reads the session must sit inside `<Suspense>`.
+`(dashboard)` pages other than `/onboarding` use `requireOnboardedUser(callbackPath)` from the same file: no session → `/login`, no handle yet → `/onboarding`. Other pages and the header use `getSessionUser()`: it returns `{ id, email } | null` (wrapped in `React.cache`, so one session read per request) and the page calls `redirect('/login')` itself. With `cacheComponents`, any component that reads the session must sit inside `<Suspense>`.
 
 **Every Server Action starts with `requireUserId()`**, before parsing input or touching the database. A Server Action is a public POST endpoint: anyone can call it from any page, and the proxy matcher doesn't cover it.
 
@@ -180,6 +180,6 @@ Rules:
 | Database adapter | Decided: none. Users are created through Mongoose in `signUp`; `User.handle` is optional with a partial unique index (`database.md` §4) |
 | Sign-in page design | Decided: `/login` and `/signup` in `app/(auth)/`, gray page with a white Card (`ui.md` Welcome pattern) |
 | Session `maxAge` and refresh | TBD (Auth.js default, 30 days) |
-| Whether `/onboarding` sits inside `(dashboard)` | TBD |
+| Whether `/onboarding` sits inside `(dashboard)` | Decided: yes (`app/(dashboard)/onboarding`), in the proxy matcher. Pages gate on the handle with `requireOnboardedUser()`, a DB read scoped to the session's user id (the JWT doesn't carry the handle) |
 | Rate limiting on sign-in | Decided: in `authorize` and `signUp` (`security.md` §3) |
 | Password reset, email verification, account deletion | TBD (not built) |

@@ -1,18 +1,18 @@
 import type { Metadata } from 'next';
-import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { HeaderAccount, HeaderAccountFallback } from '@/components/auth/header-account';
 import { Card } from '@/components/ui/card';
 import { Wordmark } from '@/components/ui/wordmark';
-import { getSessionUser } from '@/lib/auth/session';
+import { requireOnboardedUser } from '@/lib/auth/session';
 
 export const metadata: Metadata = {
   title: 'Dashboard · Linkbase',
 };
 
 // Placeholder until the real dashboard (ui.md → Admin console) is built.
-// proxy.ts redirects signed-out visitors; the page still checks the session itself.
+// proxy.ts redirects signed-out visitors; the page still checks the session itself, and
+// sends users who haven't picked a handle yet to /onboarding.
 export default function DashboardPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-gray-100">
@@ -37,8 +37,7 @@ export default function DashboardPage() {
 }
 
 async function SignedInAs() {
-  const user = await getSessionUser();
-  if (!user) redirect('/login?callbackUrl=%2Fdashboard');
+  const user = await requireOnboardedUser('/dashboard');
   return (
     <p className="m-0 mt-3 text-gray-600">
       Signed in as <span className="font-semibold text-ink">{user.email}</span>

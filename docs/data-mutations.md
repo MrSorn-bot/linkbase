@@ -97,6 +97,8 @@ export async function createLink(
 | `reorderLinks` | `userId` in **every** operation's filter | `bulkWrite(ids.map((id, i) => ({ updateOne: { filter: { _id: id, userId }, update: { $set: { order: i } } } })))` | `matchedCount < ids.length` |
 | `claimHandle` / `updateProfile` | `{ _id: userId }` on the User | `updateOne` + catch duplicate key `11000` → `fieldErrors.handle` | — |
 
+- `claimHandle` (`lib/handle/actions.ts`) also handles a change: it skips the write when the handle is unchanged, invalidates `user:`, the new `handle:` and the old `handle:` tags, then redirects to `/onboarding?claimed=1`.
+- `checkHandleAvailability` (same file) is the one **read-only** action: the onboarding form calls it while the user types, because a Server Component can't answer per keystroke. It still starts with `requireUserId()` and validates with `handleSchema`, and it never writes.
 - Validate ids with `objectIdSchema` in step 2, and arrays (such as `reorderLinks`' ids) with `z.array(objectIdSchema)`.
 - `$set` only the parsed fields. Never spread raw `formData` into an update.
 - Multi-document atomicity (transactions): **TBD**. `reorderLinks` as written can partly apply if it fails midway.

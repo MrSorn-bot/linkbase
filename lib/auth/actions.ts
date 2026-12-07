@@ -19,6 +19,8 @@ import { RATE_LIMITED_CODE, signIn, signOut } from './index';
 import { hashPassword } from './password';
 
 const AFTER_AUTH_PATH = '/dashboard';
+// A new account has no handle yet, so sign-up goes straight to onboarding.
+const AFTER_SIGNUP_PATH = '/onboarding';
 const EMAIL_TAKEN = 'An account with this email already exists';
 const INVALID_LOGIN = 'Invalid email or password';
 const TOO_MANY_ATTEMPTS = 'Too many attempts. Try again later.';
@@ -80,7 +82,7 @@ export async function signUp(
   }
 
   // Throws Next.js's redirect on success, so it stays outside any try/catch.
-  await signIn('credentials', { email, password, redirectTo: AFTER_AUTH_PATH });
+  await signIn('credentials', { email, password, redirectTo: AFTER_SIGNUP_PATH });
   return { ok: true, data: undefined };
 }
 

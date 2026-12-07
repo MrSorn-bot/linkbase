@@ -33,8 +33,7 @@ app/
   user/
     [handle]/
       page.tsx                  # /user/[handle]
-      loading.tsx
-      not-found.tsx             # unknown handle
+      not-found.tsx             # unknown handle (no loading.tsx: the page has its own <Suspense> fallback)
   (auth)/
     layout.tsx                  # minimal centered layout for auth screens
     login/
@@ -83,7 +82,7 @@ Add each file only where a segment needs it. A file covers its own segment and e
 | `layout.tsx` | Several pages share UI (shell, nav) | One root layout (`app/layout.tsx`). `(auth)` and `(dashboard)` each have a group layout. Layouts don't re-render on navigation, so never do auth checks here. |
 | `loading.tsx` | The segment waits on data | Wraps the page in `<Suspense>` and shows the fallback straight away. |
 | `error.tsx` | The segment can fail at runtime (database, network) | Must be a Client Component (`'use client'`). Props are `error: unknown` and `retry()` (Next.js 16), not `reset`. Narrow `error` with `instanceof Error` before reading `message` / `digest`. |
-| `not-found.tsx` | The segment calls `notFound()` | Used for an unknown `/user/[handle]`. |
+| `not-found.tsx` | The segment calls `notFound()` | Used for an unknown or invalid `/user/[handle]`. It replaces the whole page, so it renders its own background. Streamed after the shell, so the status is 200 + `noindex` (`data-fetching.md` §4). |
 
 These files use `export default`. That is one of the allowed exceptions in `coding-standards.md` §4.
 

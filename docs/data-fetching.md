@@ -66,7 +66,7 @@ import { profileTags } from '@/lib/db/cache-tags';
 
 export async function getPublicProfile(handle: string) {
   'use cache';
-  cacheLife('hours'); // profile TBD
+  cacheLife('hours'); // decided: updateTag clears it on every change; this bounds the rest
   cacheTag(profileTags.handle(handle));
 
   await connectDB();
@@ -74,7 +74,8 @@ export async function getPublicProfile(handle: string) {
   if (!user) return null; // the page calls notFound()
 
   cacheTag(profileTags.user(String(user._id)));
-  const links = await LinkModel.find({ userId: user._id /* , visible: true (TBD) */ }).lean();
+  // Newest first, like the dashboard. visible / order filters: TBD (fields don't exist yet)
+  const links = await LinkModel.find({ userId: user._id }).sort({ createdAt: -1 }).lean();
 
   return {
     handle: user.handle,
@@ -84,6 +85,7 @@ export async function getPublicProfile(handle: string) {
 }
 ```
 
+- **404 status:** `notFound()` runs inside `<Suspense>`, after the prerendered shell is sent, so the not-found UI is served with HTTP **200** plus `<meta name="robots" content="noindex">` (Next.js streaming behavior). A real 404 status would need a handle lookup in `proxy.ts`; not done.
 - The handle comes from `params`, which is a runtime API. Read it in the page, inside `<Suspense>`, validate it with `handleSchema` (`errors-and-validation.md` §2), and pass it into `getPublicProfile`. The handle becomes part of the cache key.
 - Return only public fields. Anything in a cached result can be served to any visitor.
 - `null` is cached too. Creating that handle must invalidate `handle:<handle>` (§5), or the profile keeps returning 404.
@@ -159,7 +161,7 @@ async function LinkListLoader() {
 
 | Item | Status |
 |---|---|
-| `cacheLife` profile for public profiles | TBD (`hours` above) |
+| `cacheLife` profile for public profiles | Decided: `hours` (`lib/db/queries/profile.ts`) |
 | Durable caching (`use cache: remote`) | TBD |
 | Caching any private data | TBD (uncached by default) |
 | Link `visible` / `order` fields | TBD (`database.md` §4) |

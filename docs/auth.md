@@ -2,7 +2,7 @@
 
 Sign-in, sessions and access control use **NextAuth (Auth.js v5)**. For the data layer see `database.md`; for folder rules see `architecture.md`. Anything not decided yet is marked **TBD**.
 
-> `next-auth` is not installed yet.
+> Installed: `next-auth@5.0.0-beta.32` (pinned exactly; v5 is only on npm's `beta` tag). Sign-in is **email + password** through the Credentials provider, with **no database adapter**. Users are created by the `signUp` Server Action in `lib/auth/actions.ts`.
 
 ---
 
@@ -44,15 +44,15 @@ lib/types/next-auth.d.ts              # adds `id` to Session["user"]
 import type { NextAuthConfig } from 'next-auth';
 
 export const authConfig = {
-  providers: [], // TBD
+  providers: [], // Credentials is added in index.ts, because it needs MongoDB
   pages: { signIn: '/login' }, // app/(auth)/login, see routing.md
   callbacks: {
     jwt({ token, user }) {
-      if (user) token.id = user.id; // user is only present on sign-in
+      if (user?.id) token.id = user.id; // user is only present on sign-in
       return token;
     },
     session({ session, token }) {
-      session.user.id = token.id as string;
+      if (typeof token.id === 'string') session.user.id = token.id;
       return session;
     },
   },
@@ -68,9 +68,13 @@ import { authConfig } from './config';
 export const { auth, handlers, signIn, signOut } = NextAuth({
   ...authConfig,
   session: { strategy: 'jwt' },
-  // adapter: TBD (see §7)
+  providers: [Credentials({ /* authorize: see below */ })], // no adapter
 });
 ```
+
+`authorize` (in `lib/auth/index.ts`) validates with `logInSchema`, counts the attempt against `login:<email>` (`security.md` §3), looks the user up with `passwordHash` selected, and verifies it with `lib/auth/password.ts` (Node `crypto.scrypt`, random salt, `timingSafeEqual`). An unknown email still runs a verify against a dummy hash, so timing doesn't reveal which emails exist. Failures throw a `CredentialsSignin` subclass: code `invalid_credentials` (wrong email or password, never said which) or `rate_limited`. The `logIn` Server Action turns those into a `formError`; every other error, including the success redirect, is rethrown.
+
+The `id` on `Session['user']` and the JWT is typed in `lib/types/next-auth.d.ts` (the JWT augmentation targets `@auth/core/jwt`, which `next-auth/jwt` re-exports).
 
 ```ts
 // app/api/auth/[...nextauth]/route.ts
@@ -125,7 +129,7 @@ export async function requireUserId(): Promise<string> {
 }
 ```
 
-Pages can catch this error and redirect to `/login`, or use a variant that calls `redirect()` (**TBD**).
+Pages and the header use `getSessionUser()` from the same file instead: it returns `{ id, email } | null` (wrapped in `React.cache`, so one session read per request) and the page calls `redirect('/login')` itself. With `cacheComponents`, any component that reads the session must sit inside `<Suspense>`.
 
 **Every Server Action starts with `requireUserId()`**, before parsing input or touching the database. A Server Action is a public POST endpoint: anyone can call it from any page, and the proxy matcher doesn't cover it.
 
@@ -172,9 +176,10 @@ Rules:
 
 | Item | Status |
 |---|---|
-| Sign-in providers (OAuth, email magic link, credentials) | TBD |
-| Database adapter (`@auth/mongodb-adapter`) | TBD. If used, it writes the `users` collection directly (bypassing Mongoose), so `User.handle` can't be `required` at creation and its unique index must be partial. See `database.md` §4. |
-| Sign-in page design | TBD. Route is `/login` in `app/(auth)/` (`routing.md`) |
-| Session `maxAge` and refresh | TBD |
+| Sign-in providers | Decided: Credentials (email + password). OAuth / magic link: TBD |
+| Database adapter | Decided: none. Users are created through Mongoose in `signUp`; `User.handle` is optional with a partial unique index (`database.md` §4) |
+| Sign-in page design | Decided: `/login` and `/signup` in `app/(auth)/`, gray page with a white Card (`ui.md` Welcome pattern) |
+| Session `maxAge` and refresh | TBD (Auth.js default, 30 days) |
 | Whether `/onboarding` sits inside `(dashboard)` | TBD |
-| Rate limiting on sign-in | Required; mechanism and limits TBD (`security.md` §3) |
+| Rate limiting on sign-in | Decided: in `authorize` and `signUp` (`security.md` §3) |
+| Password reset, email verification, account deletion | TBD (not built) |

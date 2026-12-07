@@ -83,12 +83,13 @@ Notes:
 
 | Target | Key | Where | When exceeded |
 |---|---|---|---|
-| **Sign-in attempts** | Client IP (+ email, for email or credentials sign-in) | Wrap the Auth.js `POST` handler in `app/api/auth/[...nextauth]/route.ts` before calling `handlers.POST` | `429 Too Many Requests` with a generic body |
+| **Sign-in attempts** | `login:<email>`, 5 per 15 min; a successful login clears it | Inside the Credentials `authorize` in `lib/auth/index.ts`, so it covers both the `logIn` Server Action (which never goes through the route handler) and a direct POST to `/api/auth/callback/credentials` | Throw a `CredentialsSignin` with code `rate_limited`; `logIn` returns `formError: 'Too many attempts. Try again later.'` |
+| **Sign-up attempts** | `signup:<client IP>`, 5 per hour | Inside `signUp`, after validation and before any database read | **Return** the same `formError` |
 | **Link creation** | `userId` | Inside `createLink`, right **after** `requireUserId()` and before validation | **Return** `{ ok: false, formError: 'Too many links created. Try again later.' }`. It's an expected failure (`data-mutations.md` §3) |
 
-- One helper, for example `lib/rate-limit/` with `checkRateLimit(key, limit, windowSeconds)`, used by both.
-- Storage: **TBD**. It must be shared across server instances, so not in-memory. One option with no new infrastructure: a MongoDB collection of counters with a TTL index on the window expiry.
-- Limits and windows: **TBD** (for example N sign-in attempts per IP per 15 min, M links per user per hour).
+- One helper, `checkRateLimit(key, limit, windowSeconds)` in `lib/rate-limit/check-rate-limit.ts` (plus `resetRateLimit(key)`), used by all of them.
+- Storage: the `ratelimits` MongoDB collection (`lib/db/models/rate-limit.ts`), one fixed-window counter per key with a TTL index on `expiresAt`. The helper also starts a new window itself when the old one has passed, because the TTL monitor only runs about once a minute.
+- Limits and windows: sign-in and sign-up as above. Link creation: **TBD**.
 - Client IP: read it from `x-forwarded-for` **only when** the host's proxy sets it reliably (**TBD** per host). Otherwise any client can spoof it.
 - Limit by user, not only by IP, wherever a session exists.
 - With OAuth-only sign-in, the provider handles most brute-force protection. The sign-in limit matters most for email or credentials sign-in.
@@ -125,7 +126,8 @@ Link **titles**, **URLs**, handles, and profile fields such as bio are untrusted
 
 | Item | Status |
 |---|---|
-| Rate-limit storage, limits, and the trusted IP header | TBD |
+| Rate-limit storage and limits | Decided for sign-in and sign-up (§3); link creation TBD |
+| Trusted client IP header | TBD per host. `signUp` reads `x-forwarded-for` and falls back to one shared `unknown` key |
 | Hash-based CSP (SRI) instead of `'unsafe-inline'` | TBD |
 | OAuth provider and avatar origins for the CSP | TBD (depends on providers in `auth.md`) |
 | `X-Content-Type-Options`, HSTS, `Permissions-Policy` | TBD |

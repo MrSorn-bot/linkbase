@@ -71,13 +71,15 @@ Every schema uses:
 
 ```ts
 // lib/db/models/user.ts
-import { Schema, model, models, type InferSchemaType } from 'mongoose';
+import { Schema, model, models, type InferSchemaType, type Model } from 'mongoose';
 
 const userSchema = new Schema(
   {
+    email: { type: String, required: true, lowercase: true, trim: true, maxlength: 254 },
+    passwordHash: { type: String, required: true, select: false }, // scrypt, lib/auth/password.ts
+    // Chosen at onboarding, not at signup, so it's optional until then.
     handle: {
       type: String,
-      required: true,
       lowercase: true,
       trim: true,
       minlength: 3,
@@ -89,10 +91,16 @@ const userSchema = new Schema(
   { strict: true, strictQuery: 'throw', timestamps: true },
 );
 
-userSchema.index({ handle: 1 }, { unique: true });
+userSchema.index({ email: 1 }, { unique: true });
+// Partial: only users who have picked a handle take part in the uniqueness check.
+userSchema.index(
+  { handle: 1 },
+  { unique: true, partialFilterExpression: { handle: { $type: 'string' } } },
+);
 
 export type User = InferSchemaType<typeof userSchema>;
-export const UserModel = models.User ?? model('User', userSchema);
+export const UserModel: Model<User> =
+  (models.User as Model<User> | undefined) ?? model<User>('User', userSchema);
 ```
 
 ```ts
@@ -148,6 +156,6 @@ Read helpers (`lib/db/queries/`) and cache invalidation after a write (`updateTa
 
 | Item | Status |
 |---|---|
-| Full field lists for User and Link | TBD |
+| Full field lists for User and Link | User: `email`, `passwordHash`, `handle` decided (auth); profile fields TBD. Link: TBD |
 | Pool size and timeout tuning | TBD (driver defaults) |
 | Index creation in production (`autoIndex` on or off) | TBD |

@@ -330,6 +330,8 @@ Built so far: the top row (wordmark · URL badge with Copy · account menu) and 
 - **Join banner:** fixed bottom; 180px protection gradient (`pointer-events: none`) + white pill (52px, shadow-pop) with `linkbase.to/yourname` and a dismiss button, caption "Join gabbasdev on Linkbase" in white.
 - Unknown handle → 404 page (design **TBD**).
 
+As built (`app/user/[handle]/`): top row, ProfileHeader (avatar + `@handle`), plain ProfileLinkButtons newest first, each with a share button that copies the link's URL, Report · Privacy footer (pointing at `/report` and `/privacy`, which don't exist yet), and the Join banner (pill links to `/signup`; dismiss lasts until reload). Not built: bio, socials, link icon tiles. The not-found page is plain: wordmark, "This page doesn't exist", "The link may be broken, or the page may have been removed.", primary "Go to Linkbase" → `/`.
+
 ---
 
 ## Accessibility notes
